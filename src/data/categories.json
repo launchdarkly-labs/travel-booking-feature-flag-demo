@@ -1,0 +1,13 @@
+[
+  { "id": "all", "label": "All", "icon": "🌎" },
+  { "id": "beach", "label": "Beach", "icon": "🏖️" },
+  { "id": "mountain", "label": "Mountains", "icon": "🏔️" },
+  { "id": "city", "label": "Cities", "icon": "🏙️" },
+  { "id": "cabin", "label": "Cabins", "icon": "🏡" },
+  { "id": "lake", "label": "Lakefront", "icon": "🏞️" },
+  { "id": "countryside", "label": "Countryside", "icon": "🌾" },
+  { "id": "tropical", "label": "Tropical", "icon": "🌴" },
+  { "id": "ski", "label": "Ski-in/out", "icon": "⛷️" },
+  { "id": "castle", "label": "Castles", "icon": "🏰" },
+  { "id": "tiny-home", "label": "Tiny homes", "icon": "🏠" }
+]
