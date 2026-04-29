@@ -1,11 +1,18 @@
 "use client";
 
-// EXPERIMENTAL: This component is hidden behind the 'enhancedSearch' feature flag.
-// It will replace the standard SearchBar when the flag is enabled.
-// To enable: set enhancedSearch to true in src/lib/features.ts
-// or integrate with LaunchDarkly.
+import { useState } from "react";
 
-export default function EnhancedSearchBar() {
+// EXPERIMENTAL: This component is controlled by the 'enhancedSearch' feature flag.
+// It replaces the standard SearchBar when the flag is enabled.
+// Flag key in LaunchDarkly: "enhanced-search"
+
+interface EnhancedSearchBarProps {
+  onSearch?: (query: string) => void;
+}
+
+export default function EnhancedSearchBar({ onSearch }: EnhancedSearchBarProps) {
+  const [query, setQuery] = useState("");
+
   return (
     <div className="w-full max-w-4xl mx-auto px-4 py-6">
       <div className="relative">
@@ -21,6 +28,11 @@ export default function EnhancedSearchBar() {
               type="text"
               placeholder="Try: 'Beachfront villa for 4 in California under $300/night'"
               className="w-full text-sm outline-none bg-transparent placeholder-gray-300"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                onSearch?.(e.target.value);
+              }}
             />
           </div>
           <button className="bg-primary hover:bg-primary-dark text-white p-3 rounded-full transition-colors ml-4">

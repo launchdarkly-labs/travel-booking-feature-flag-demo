@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Listing } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
+import PriceAlert from "@/components/experimental/PriceAlert";
 
 interface ListingCardProps {
   listing: Listing;
@@ -13,11 +15,19 @@ interface ListingCardProps {
 export default function ListingCard({ listing }: ListingCardProps) {
   const [favorite, setFavorite] = useState(listing.isFavorite);
   const [imgIndex, setImgIndex] = useState(0);
+  const showPriceAlerts = useFeatureFlag("showPriceAlerts");
+
+  // Mock: simulate some listings having price drops
+  const hasPriceDrop = showPriceAlerts && parseInt(listing.id) % 3 === 0;
+  const originalPrice = Math.round(listing.price * 1.2);
 
   return (
     <div className="group relative">
       {/* Image */}
       <div className="relative aspect-square rounded-xl overflow-hidden bg-gray-100">
+        {hasPriceDrop && (
+          <PriceAlert originalPrice={originalPrice} currentPrice={listing.price} />
+        )}
         <Link href={`/listings/${listing.id}`}>
           <Image
             src={listing.images[imgIndex]}

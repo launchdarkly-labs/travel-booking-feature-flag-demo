@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { Listing, Review } from "@/lib/types";
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 
 interface ListingInfoProps {
   listing: Listing;
@@ -11,6 +12,7 @@ interface ListingInfoProps {
 
 export default function ListingInfo({ listing, reviews }: ListingInfoProps) {
   const [showFullDesc, setShowFullDesc] = useState(false);
+  const showReviewSummary = useFeatureFlag("showReviewSummary");
 
   return (
     <div>
@@ -80,6 +82,19 @@ export default function ListingInfo({ listing, reviews }: ListingInfoProps) {
           <span className="text-lg font-semibold">{listing.rating}</span>
           <span className="text-gray-400">({listing.reviewCount} reviews)</span>
         </div>
+
+        {showReviewSummary && reviews.length > 0 && (
+          <div className="mb-6 p-4 bg-blue-50 rounded-xl border border-blue-100">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full">AI SUMMARY</span>
+            </div>
+            <p className="text-sm text-blue-900 leading-relaxed">
+              Guests consistently praise this property for its stunning location and attentive host.
+              The space is described as clean, well-equipped, and exactly as pictured.
+              Most common highlights: amazing views, great amenities, and seamless check-in.
+            </p>
+          </div>
+        )}
         <div className="space-y-6">
           {reviews.map((review) => (
             <div key={review.id}>

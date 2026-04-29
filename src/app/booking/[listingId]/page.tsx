@@ -7,11 +7,13 @@ import Link from "next/link";
 import listings from "@/data/listings.json";
 import type { Listing } from "@/lib/types";
 import { formatPrice, calculateNights } from "@/lib/utils";
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 
 export default function BookingPage() {
   const params = useParams();
   const searchParams = useSearchParams();
   const listing = (listings as Listing[]).find((l) => l.id === params.listingId);
+  const instantBook = useFeatureFlag("instantBook");
 
   const [checkIn, setCheckIn] = useState(searchParams.get("checkIn") || "");
   const [checkOut, setCheckOut] = useState(searchParams.get("checkOut") || "");
@@ -129,8 +131,14 @@ export default function BookingPage() {
             disabled={!checkIn || !checkOut || nights <= 0}
             className="w-full mt-8 bg-primary hover:bg-primary-dark disabled:bg-gray-200 disabled:text-gray-400 text-white font-semibold py-3 rounded-lg transition-colors"
           >
-            Confirm and pay
+            {instantBook ? "Book instantly" : "Confirm and pay"}
           </button>
+
+          {instantBook && (
+            <p className="text-xs text-center text-gray-400 mt-2">
+              Instant Book is enabled — no approval needed from the host.
+            </p>
+          )}
         </div>
 
         {/* Right: Summary */}

@@ -1,19 +1,24 @@
 # Staybnb - Vacation Rental Mockup
 
-An Airbnb-style vacation planning mockup built with Next.js 15 (App Router) and Tailwind CSS. Uses mock data with no backend. Structured for easy feature flag integration (e.g., LaunchDarkly).
+An Airbnb-style vacation planning mockup built with Next.js 15 (App Router) and Tailwind CSS. Uses mock data with no backend. Integrated with **LaunchDarkly** feature flags to control experimental features.
 
 ## Quick Start
 
 ```bash
 npm install
+cp .env.example .env.local
+# Edit .env.local with your LaunchDarkly client-side ID
 npm run dev
 # Open http://localhost:3000
 ```
+
+> The app works without a LaunchDarkly key — all flags default to `false` and the standard UI is shown. Add your client-side ID to enable flag-driven features.
 
 ## Tech Stack
 
 - **Next.js 15** - App Router, TypeScript, server & client components
 - **Tailwind CSS** - Utility-first styling with Airbnb-inspired theme (primary: `#FF385C`)
+- **LaunchDarkly** - `launchdarkly-react-client-sdk` for client-side feature flags
 - **Mock Data** - JSON files in `src/data/` (no database)
 
 ## Pages
@@ -44,19 +49,23 @@ src/
 │   ├── search/                 # SearchBar, CategoryFilters
 │   ├── listings/               # ListingCard, ListingGrid, ListingGallery, ListingInfo
 │   ├── booking/                # BookingCard, (BookingForm/Confirmation in page)
-│   └── experimental/           # Feature-flagged components (hidden by default)
-│       ├── EnhancedSearchBar.tsx   # AI-powered search (flag: enhancedSearch)
-│       ├── PriceAlert.tsx          # Price drop badges (flag: showPriceAlerts)
-│       └── SplitBookingCard.tsx    # A/B test booking card (flag: newBookingCard)
+│   ├── experimental/           # Feature-flagged components (hidden by default)
+│   │   ├── EnhancedSearchBar.tsx   # AI-powered search (flag: enhancedSearch)
+│   │   ├── PriceAlert.tsx          # Price drop badges (flag: showPriceAlerts)
+│   │   └── SplitBookingCard.tsx    # A/B test booking card (flag: newBookingCard)
+│   └── providers/
+│       └── LaunchDarklyProvider.tsx # LDProvider wrapper (reads NEXT_PUBLIC_LD_CLIENT_SIDE_ID)
 ├── data/                       # Mock JSON data
 │   ├── listings.json           # 16 vacation listings
 │   ├── categories.json         # 11 category filters
 │   ├── reviews.json            # Guest reviews
 │   └── users.json              # Mock user profiles
+├── hooks/
+│   └── useFeatureFlag.ts       # Hook: reads LD flags with fallback to defaults
 └── lib/
     ├── types.ts                # TypeScript interfaces
     ├── utils.ts                # Formatting helpers
-    └── features.ts             # Feature flag stub (swap point for LaunchDarkly)
+    └── features.ts             # Default flag values and LD flag key mapping
 ```
 
 ## Mock Data
@@ -83,35 +92,38 @@ The app is designed so feature flags can be integrated by modifying a single fil
 | `showReviewSummary` | `ListingInfo.tsx` | Show AI-generated review summary |
 | `newCategoryBar` | `CategoryFilters.tsx` | Test alternate category filter UI |
 
-### How to Integrate LaunchDarkly
+### How It Works
 
-1. Install SDKs:
-   ```bash
-   npm install @launchdarkly/node-server-sdk @launchdarkly/react-client-sdk
-   ```
+LaunchDarkly is already integrated. The architecture:
 
-2. Replace `src/lib/features.ts` with LaunchDarkly SDK calls:
-   ```typescript
-   import { init } from '@launchdarkly/node-server-sdk';
+1. **`LaunchDarklyProvider`** (`src/components/providers/`) wraps the app in `layout.tsx`. It reads `NEXT_PUBLIC_LD_CLIENT_SIDE_ID` from env and initializes the LD React SDK. If no key is set, it renders children without the provider.
 
-   const client = init('YOUR_SDK_KEY');
+2. **`useFeatureFlag` hook** (`src/hooks/useFeatureFlag.ts`) reads flags via `useFlags()` from the LD SDK. Falls back to defaults from `features.ts` when the provider isn't available.
 
-   export async function getFeatureFlag(flag: string): Promise<boolean> {
-     await client.waitForInitialization();
-     return client.variation(flag, { key: 'user-key' }, false);
-   }
-   ```
+3. **`features.ts`** (`src/lib/features.ts`) maps camelCase flag names to kebab-case LD flag keys and defines default values.
 
-3. Wrap app in `<LDProvider>` in `layout.tsx` for client-side flags.
-
-4. Use flags in components:
+4. **Components** consume flags like this:
    ```tsx
-   import { getFeatureFlag } from '@/lib/features';
+   import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 
-   // In component:
-   const useEnhanced = getFeatureFlag('enhancedSearch');
-   return useEnhanced ? <EnhancedSearchBar /> : <SearchBar />;
+   const enhancedSearch = useFeatureFlag("enhancedSearch");
+   return enhancedSearch ? <EnhancedSearchBar /> : <SearchBar />;
    ```
+
+### LaunchDarkly Flag Keys to Create
+
+Create these boolean flags in your LaunchDarkly project:
+
+| Flag Key | Default | Description |
+|----------|---------|-------------|
+| `enhanced-search` | `false` | AI-powered search bar |
+| `show-price-alerts` | `false` | Price drop badges on listing cards |
+| `new-booking-card` | `false` | A/B test gradient booking card |
+| `show-map-view` | `false` | Split map+list home view |
+| `dark-mode` | `false` | Dark mode toggle |
+| `instant-book` | `false` | Skip confirmation, book instantly |
+| `show-review-summary` | `false` | AI review summary on detail page |
+| `new-category-bar` | `false` | Alternate category filter UI |
 
 ## Verification Checklist
 

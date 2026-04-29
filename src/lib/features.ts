@@ -1,11 +1,8 @@
 import type { FeatureFlags } from "./types";
 
-// Feature flag defaults — swap this module with LaunchDarkly SDK later.
-// All flags default to false (off). When integrating LaunchDarkly:
-// 1. Install @launchdarkly/node-server-sdk and @launchdarkly/react-client-sdk
-// 2. Replace defaultFlags with ldClient.variation() calls
-// 3. Wrap app in <LDProvider> in layout.tsx
-const defaultFlags: FeatureFlags = {
+// Default flag values used when LaunchDarkly is not initialized
+// or as fallbacks for ldClient.variation() calls.
+export const defaultFlags: FeatureFlags = {
   enhancedSearch: false,
   showPriceAlerts: false,
   newBookingCard: false,
@@ -16,6 +13,15 @@ const defaultFlags: FeatureFlags = {
   newCategoryBar: false,
 };
 
-export function getFeatureFlag(flag: keyof FeatureFlags): boolean {
-  return defaultFlags[flag];
-}
+// LaunchDarkly flag keys mapped to camelCase names used in the app.
+// These must match the flag keys created in the LaunchDarkly dashboard.
+export const LD_FLAG_KEYS: Record<keyof FeatureFlags, string> = {
+  enhancedSearch: "enhanced-search",
+  showPriceAlerts: "show-price-alerts",
+  newBookingCard: "new-booking-card",
+  showMapView: "show-map-view",
+  darkMode: "dark-mode",
+  instantBook: "instant-book",
+  showReviewSummary: "show-review-summary",
+  newCategoryBar: "new-category-bar",
+};

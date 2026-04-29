@@ -1,19 +1,25 @@
+"use client";
+
+import { use } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ListingGallery from "@/components/listings/ListingGallery";
 import ListingInfo from "@/components/listings/ListingInfo";
 import BookingCard from "@/components/booking/BookingCard";
+import SplitBookingCard from "@/components/experimental/SplitBookingCard";
 import listings from "@/data/listings.json";
 import allReviews from "@/data/reviews.json";
 import type { Listing, Review } from "@/lib/types";
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 
 interface ListingPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function ListingPage({ params }: ListingPageProps) {
-  const { id } = await params;
+export default function ListingPage({ params }: ListingPageProps) {
+  const { id } = use(params);
   const listing = (listings as Listing[]).find((l) => l.id === id);
+  const newBookingCard = useFeatureFlag("newBookingCard");
 
   if (!listing) {
     notFound();
@@ -40,7 +46,11 @@ export default async function ListingPage({ params }: ListingPageProps) {
           <ListingInfo listing={listing} reviews={reviews} />
         </div>
         <div className="hidden lg:block">
-          <BookingCard listing={listing} />
+          {newBookingCard ? (
+            <SplitBookingCard listing={listing} />
+          ) : (
+            <BookingCard listing={listing} />
+          )}
         </div>
       </div>
 
@@ -61,8 +71,4 @@ export default async function ListingPage({ params }: ListingPageProps) {
       </div>
     </div>
   );
-}
-
-export function generateStaticParams() {
-  return listings.map((l) => ({ id: l.id }));
 }
